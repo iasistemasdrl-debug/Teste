@@ -1,7 +1,9 @@
 import os, anthropic
-key = os.environ.get("ANTHROPIC_API_KEY")
+key = os.environ.get("ANTHROPIC_API_KEY_TESTE") or os.environ.get("ANTHROPIC_API_KEY")
+if not key:
+    raise SystemExit("ERRO: ANTHROPIC_API_KEY_TESTE não definida nesta sessão (abra uma sessão nova após salvar a variável no ambiente).")
 # Força o endpoint oficial (ignora ANTHROPIC_BASE_URL do ambiente)
-client = anthropic.Anthropic(api_key=key or "sk-ant-dummy-sem-chave", base_url="https://api.anthropic.com")
+client = anthropic.Anthropic(api_key=key, base_url="https://api.anthropic.com")
 try:
     r = client.messages.create(model="claude-haiku-5-5", max_tokens=256,
         messages=[{"role": "user", "content": "Responda apenas: Homologação OK"}])
