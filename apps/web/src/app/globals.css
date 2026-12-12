@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@theme {
+  --color-bg: #111011; --color-surface: #1b1a1b; --color-surface2: #232123; --color-line: #3a362f;
+  --color-gold: #d4bf88; --color-gold-bright: #d2aa3a; --color-gold-dark: #8a6617;
+  --color-ok: #3fb57a; --color-warn: #e3b341; --color-risk: #f0883e; --color-crit: #f0605a; --color-na: #7d7a83;
+}
+html,body{background:var(--color-bg);color:#f5f0e5;font-family:Inter,system-ui,sans-serif}
