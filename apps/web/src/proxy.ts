@@ -14,7 +14,8 @@ export async function proxy(req: NextRequest) {
     },
   });
   const { data: { user } } = await sb.auth.getUser();
-  if (!user && !req.nextUrl.pathname.startsWith("/login")) return NextResponse.redirect(new URL("/login", req.url));
+  const open = ["/login", "/recuperar", "/auth/", "/api/webhooks/"].some((p) => req.nextUrl.pathname.startsWith(p));
+  if (!user && !open) return NextResponse.redirect(new URL("/login", req.url));
   return res;
 }
 export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"] };

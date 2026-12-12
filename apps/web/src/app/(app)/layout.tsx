@@ -20,6 +20,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <aside className="md:w-60 bg-surface border-r border-line p-5 space-y-6 shrink-0">
         <div><div className="text-gold text-xs tracking-[.2em]">REIS LOBO</div><div className="text-2xl">Lara</div><div className="text-xs text-na">{ctx.orgName ?? "Sem organização"}</div></div>
         <nav className="space-y-4">{groups.map(([g, items]) => <div key={g}><div className="px-3 mb-1 text-[10px] tracking-[.15em] text-na uppercase">{g}</div>{items.map(([h, l]) => <Link key={h} href={h} className="block rounded-lg px-3 py-2 text-sm hover:bg-surface2 hover:text-gold">{l}</Link>)}</div>)}</nav>
+        <Link href="/conta" className="block text-xs text-na hover:text-gold">Minha conta e senha</Link>
         <form action={logout}><button className="text-xs text-na hover:text-gold">Sair ({ctx.role ?? "sem perfil"})</button></form>
       </aside>
       <main className="flex-1 p-6 md:p-10 max-w-6xl">{ctx.orgId ? children : <p className="text-warn">Seu usuário ainda não pertence a nenhuma organização. Peça a um administrador.</p>}</main>

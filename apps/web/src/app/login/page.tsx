@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -20,6 +21,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         <input name="password" type="password" required placeholder="Senha" className="w-full bg-bg border border-line rounded-lg p-3" />
         {erro && <p role="alert" className="text-crit text-sm">Credenciais inválidas.</p>}
         <button className="w-full bg-gold text-bg font-semibold rounded-lg p-3">Entrar</button>
+        <Link href="/recuperar" className="block text-center text-xs text-na hover:text-gold">Esqueci minha senha</Link>
       </form>
     </main>
   );

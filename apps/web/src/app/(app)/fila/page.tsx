@@ -1,6 +1,7 @@
 import { getContext } from "@/lib/supabase/server";
 import { NewKey } from "./keys";
-import { revokeKey } from "./actions";
+import { NewWebhook } from "./webhooks";
+import { revokeKey, revokeWebhook } from "./actions";
 
 const ST: Record<string, string> = { queued: "text-warn", leased: "text-gold", done: "text-ok", dead: "text-crit", blocked: "text-crit", cancelled: "text-na" };
 const ago = (d: string | null) => { if (!d) return null; const s = Math.max(0, (Date.now() - new Date(d).getTime()) / 1000); return s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${Math.round(s / 3600)} h`; };
@@ -8,9 +9,10 @@ const ago = (d: string | null) => { if (!d) return null; const s = Math.max(0, (
 export default async function Fila() {
   const { sb, orgId, role } = (await getContext())!;
   const admin = ["master_admin", "admin"].includes(role ?? "");
-  const [{ data: jobs }, { data: keys }] = await Promise.all([
+  const [{ data: jobs }, { data: keys }, { data: whs }] = await Promise.all([
     sb.from("jobs").select("id,queue,kind,status,attempts,max_attempts,run_at,last_error,created_at,finished_at").eq("organization_id", orgId!).order("created_at", { ascending: false }).limit(60),
     sb.from("worker_keys").select("id,label,last_seen_at,revoked_at,last_info,created_at").eq("organization_id", orgId!).order("created_at", { ascending: false }),
+    sb.from("webhook_tokens").select("id,provider,last_used_at,revoked_at,created_at").eq("organization_id", orgId!).order("created_at", { ascending: false }),
   ]);
   const js = (jobs as any[] | null) ?? [], ks = (keys as any[] | null) ?? [];
   const count = (s: string) => js.filter((j) => j.status === s).length;
@@ -24,6 +26,12 @@ export default async function Fila() {
         <h2 className="text-xs text-gold uppercase tracking-wider">Chaves do worker</h2>
         <ul className="text-sm space-y-1">{ks.map((k) => <li key={k.id} className="flex justify-between"><span>{k.label}{k.revoked_at ? " (revogada)" : ""} <span className="text-xs text-na">· visto {ago(k.last_seen_at) ? `há ${ago(k.last_seen_at)}` : "nunca"}</span></span>{admin && !k.revoked_at && <form action={revokeKey.bind(null, k.id)}><button className="text-xs text-crit">revogar</button></form>}</li>)}{!ks.length && <li className="text-xs text-na">Nenhuma chave.</li>}</ul>
         {admin && <NewKey />}
+      </section>
+      <section className="bg-surface border border-line rounded-xl p-4 space-y-3">
+        <h2 className="text-xs text-gold uppercase tracking-wider">Webhooks de entrada</h2>
+        <p className="text-xs text-na">Cadastre a URL gerada no painel do Resend (eventos entregue, rejeitado, reclamação) e da UAZAPI (mensagens e status). Cada URL tem um token próprio, guardado só como hash.</p>
+        <ul className="text-sm space-y-1">{((whs as any[] | null) ?? []).map((w) => <li key={w.id} className="flex justify-between"><span>{w.provider}{w.revoked_at ? " (revogado)" : ""} <span className="text-xs text-na">· último uso {ago(w.last_used_at) ? `há ${ago(w.last_used_at)}` : "nunca"}</span></span>{admin && !w.revoked_at && <form action={revokeWebhook.bind(null, w.id)}><button className="text-xs text-crit">revogar</button></form>}</li>)}</ul>
+        {admin && <div className="flex flex-wrap gap-4"><NewWebhook provider="resend" /><NewWebhook provider="uazapi" /></div>}
       </section>
       <section className="bg-surface border border-line rounded-xl p-4 overflow-x-auto">
         <h2 className="text-xs text-gold uppercase tracking-wider mb-2">Últimos jobs</h2>

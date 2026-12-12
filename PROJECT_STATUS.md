@@ -41,3 +41,11 @@ Evidência SQL (transação revertida, 14/14): gatilho cria job ao enfileirar me
 Evidência de código: 9 testes do worker (idempotency key, bloqueio/adiamento sem HTTP, 5xx transitório, 401 definitivo, WhatsApp incerto não repete, SSRF por subdomínio) + 4 testes UAZAPI; build ok.
 Não verificado: endpoints reais da UAZAPI e do Resend com credenciais; interface em navegador; worker rodando contra o banco real; webhooks de status/recebimento.
 Documentos: ARCHITECTURE.md e INTEGRATIONS.md criados.
+
+## Webhooks de entrada e troca/recuperação de senha (migration 09)
+Status: **parcial** — implementado e testado com eventos simulados; nenhum webhook real registrado nos provedores.
+Webhooks: `/api/webhooks/resend` e `/api/webhooks/uazapi?org=…&t=…` (token por organização/fornecedor, só hash no banco; idempotência por `provider_webhook_events`). Resend: entregue, rejeitado (e-mail inválido + métrica), reclamação (restringe o contato em todos os canais; 3 reclamações/24 h abrem o disjuntor de e-mail e criam incidente). UAZAPI: mensagem recebida entra na conversa; pedido de não contato ("PARE", "não quero mais receber"…) restringe o contato e cancela a fila da campanha; status de entrega.
+Evidência SQL (13/13, revertido): entrega atualiza mensagem; duplicado ignorado; token errado e token de outro fornecedor rejeitados; inbound gravado; opt-out → do_not_contact + envio bloqueado; telefone desconhecido não cria contato; bounce invalida e-mail; 3 reclamações → disjuntor aberto + incidente; texto e telefone não ficam no registro bruto.
+Evidência de código: 32 testes web (detecção de opt-out com falsos positivos/negativos, parsers, handler: 401/400/413/500) + 9 worker; build ok.
+Senha: `/conta` (exige senha atual; política 12+ caracteres com letras e números), `/recuperar` (resposta igual exista ou não o e-mail), `/auth/callback` (recuperação dispensa a senha atual por 10 min).
+Não verificado: formato real dos eventos da UAZAPI; assinatura Svix do Resend (usamos token na URL; não há verificação de assinatura); envio do e-mail de recuperação — o **Site URL / Redirect URLs do Supabase Auth precisam ser ajustados no painel** para https://lara-web-gamma.vercel.app, senão o link aponta para o endereço padrão.
