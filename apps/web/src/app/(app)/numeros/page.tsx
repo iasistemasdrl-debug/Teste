@@ -11,6 +11,8 @@ export default async function Numeros({ searchParams }: { searchParams: Promise<
   const isAdmin = ["master_admin", "admin"].includes(role ?? "");
   const { data } = await sb.from("channel_lines").select("id,kind,label,e164,settings,status,enabled,daily_limit,last_checked_at,last_error").eq("organization_id", orgId!).order("created_at");
   const lines = (data as any[] | null) ?? [];
+  const { data: gw } = await sb.from("worker_keys").select("last_seen_at").eq("organization_id", orgId!).is("revoked_at", null).like("label", "voice%").order("last_seen_at", { ascending: false, nullsFirst: false }).limit(1);
+  const gwLive = !!gw?.[0]?.last_seen_at && Date.now() - +new Date(gw[0].last_seen_at) < 3 * 60_000;
   const wa = lines.filter((l) => l.kind === "whatsapp"), sip = lines.filter((l) => l.kind === "sip");
   const Row = ({ l }: { l: any }) => {
     const [t, c] = ST[l.status];
@@ -21,10 +23,11 @@ export default async function Numeros({ searchParams }: { searchParams: Promise<
         {l.kind === "whatsapp" && <p className="text-xs text-na">Limite diário: {l.daily_limit} mensagens · servidor {l.settings.subdomain}.uazapi.com</p>}
         {l.last_error && <p className="text-xs text-crit">{l.last_error}</p>}
         {isAdmin && <div className="flex flex-wrap gap-2 items-start">
-          {l.kind === "whatsapp" && <><Connect id={l.id} /><form action={testLine.bind(null, l.id)}><button className="border border-line rounded px-3 py-1 text-xs">Testar</button></form></>}
+          {l.kind === "whatsapp" && <Connect id={l.id} />}
+          <form action={testLine.bind(null, l.id)}><button className="border border-line rounded px-3 py-1 text-xs">{l.kind === "sip" ? "Testar registro" : "Testar"}</button></form>
           <form action={toggleLine.bind(null, l.id, !l.enabled)}><button className="border border-line rounded px-3 py-1 text-xs">{l.enabled ? "Desativar" : "Ativar"}</button></form>
         </div>}
-        {l.kind === "sip" && <p className="text-[11px] text-warn">Registro SIP ainda não testável: depende do worker de telefonia (pendente). A linha não pode ser ativada sem teste.</p>}
+        {l.kind === "sip" && l.status === "untested" && <p className="text-[11px] text-warn">Sem teste de registro, a linha não pode ser ativada. O teste é feito pelo gateway de telefonia{gwLive ? "" : " — nenhum gateway conectado agora: o pedido fica na fila até ele ligar"}.</p>}
       </li>
     );
   };
@@ -47,6 +50,7 @@ export default async function Numeros({ searchParams }: { searchParams: Promise<
         </section>
         <section className="bg-surface border border-line rounded-xl p-4 space-y-3">
           <h2 className="text-xs text-gold uppercase tracking-wider">Telefonia SIP · {sip.length} linha(s)</h2>
+          <p className={`text-xs ${gwLive ? "text-ok" : "text-warn"}`}>{gwLive ? "Gateway de telefonia conectado." : "Gateway de telefonia não conectado (precisa de um processo sempre ligado; veja apps/voice/README.md). Ligações reais também dependem do motor de chamadas, ainda não implementado."}</p>
           <ul className="space-y-2">{sip.map((l) => <Row key={l.id} l={l} />)}{!sip.length && <li className="text-xs text-na">Nenhuma linha cadastrada.</li>}</ul>
           {isAdmin && <form action={addSipLine} className="grid grid-cols-2 gap-2 border-t border-line pt-3">
             <input name="label" required placeholder="Nome (ex.: SIP 01)" className={`${inp} col-span-2`} />

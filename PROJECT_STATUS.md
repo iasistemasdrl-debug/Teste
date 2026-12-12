@@ -76,3 +76,14 @@ Não verificado: download autenticado no navegador; volume grande; envio agendad
 ## Segurança (migration 14) — advisor rodado após as migrations 8–13
 Corrigido: funções de gatilho não são mais chamáveis via API; `_rep_sec` com search_path fixo (gatilho de envio retestado).
 Restam avisos conhecidos: funções SECURITY DEFINER executáveis por `authenticated` (cada uma valida perfil internamente) e por `anon` (`worker_*` e `webhook_ingest`, que exigem chave/token); `log_audit` aceita qualquer membro (o autor registrado é sempre o próprio usuário); `pg_net` no schema public; **proteção contra senhas vazadas desligada (ação sua no painel Auth)**.
+
+## Importação de PDF e DOCX para a base de conhecimento
+Status: **parcial**. `/api/conhecimento/importar` (até 4 MB, limite da Vercel): confere o tipo pelo conteúdo (não pela extensão), extrai o texto (unpdf / mammoth), limita DOCX descompactado (zip bomb) e PDF a 300 páginas, divide em partes ≤ 18 mil caracteres e grava **rascunhos** (só valem depois de revisados e publicados; o arquivo original não é guardado). Perfis: admin, supervisor, advogado.
+Evidência: 5 testes com PDF e DOCX gerados (acentos, PDF sem texto → erro claro "sem OCR", formato falso, zip que não é DOCX, arquivo grande, divisão em partes); build ok.
+Não verificado: upload pelo navegador; PDFs/DOCX reais complexos (tabelas e imagens são ignoradas); sem OCR para PDF escaneado.
+
+## Voz/SIP (migration 15 + apps/voice)
+Status: **parcial** — contrato, travas e teste de registro prontos; **nenhuma ligação real é possível** (falta o motor de chamadas) e o gateway ainda não está hospedado.
+Banco (testado, 100% revertido): enfileirar ligação (supervisor+; recusa contato restrito, duplicado na mesma hora ignorado); precheck revalida restrição, disjuntor, campanha ativa, janela de horário (Brasília), linha SIP conectada/ativa, limite diário, canais simultâneos e ritmo (2ª ligação no mesmo instante adia 15 s; campanha com janela fechada adia); ligação concluída grava resultado; sem atendimento reagenda e esgota em `max_attempts`; **reentrega após queda não rediscar** (resultado incerto → bloqueio); pedido de não contato na ligação restringe o contato; operador não enfileira nem testa linha; teste de registro marca a linha como falha e a desativa.
+Gateway (apps/voice, 9 testes): REGISTER + Digest MD5 sobre UDP contra registrador falso (aceita senha certa e desfaz o registro; recusa senha errada sem vazar a senha; timeout; TCP/TLS não suportados), fila de voz, sem motor → adia sem discar.
+Não verificado: registro contra uma operadora/provedor SIP real; hospedagem (Fly/Railway/VPS — decisão e custo seus); Dockerfile não foi construído; qualquer áudio, Cartesia, reconhecimento de fala ou conversa por voz.

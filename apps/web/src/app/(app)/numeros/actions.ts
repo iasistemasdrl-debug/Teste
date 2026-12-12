@@ -50,14 +50,18 @@ export async function addSipLine(fd: FormData) {
   if (!s.success) return go(s.error.issues[0].message);
   const { password, label, e164, ...rest } = s.data;
   const { error } = await c.sb.rpc("save_line", { org: c.orgId, p_id: null, p_kind: "sip", p_label: label, p_e164: e164, p_settings: rest, p_secret: password, p_daily_limit: 1000 });
-  revalidatePath("/numeros"); return go(error?.message, "Linha SIP cadastrada. O teste de registro depende do worker de telefonia (pendente).");
+  revalidatePath("/numeros"); return go(error?.message, "Linha SIP cadastrada. Clique em 'Testar registro': quem executa é o gateway de telefonia.");
 }
 
 export async function testLine(id: string) {
   const c = await admin(); if (!c) return go("Não autorizado.");
   const lid = z.string().uuid().parse(id);
   const { data: l } = await c.sb.from("channel_lines").select("kind,settings").eq("id", lid).single();
-  if (!l || l.kind !== "whatsapp") return go("Teste automático existe só para WhatsApp; SIP aguarda o worker de telefonia.");
+  if (l?.kind === "sip") {
+    const { error } = await c.sb.rpc("request_line_test", { org: c.orgId, p_line: lid });
+    revalidatePath("/numeros"); return go(error?.message, "Teste de registro SIP solicitado. O gateway de telefonia executa em segundos; atualize a página.");
+  }
+  if (!l || l.kind !== "whatsapp") return go("Linha inválida.");
   const { data: tok } = await c.sb.rpc("get_line_secret", { org: c.orgId, p_id: lid });
   const r = await lineStatus(String((l.settings as any)?.subdomain ?? ""), String(tok ?? ""));
   await c.sb.rpc("record_line_check", { org: c.orgId, p_id: lid, p_ok: r.ok, p_message: r.message });

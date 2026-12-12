@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getContext } from "@/lib/supabase/server";
 import { saveDoc, setStatus } from "./actions";
+import { ImportForm } from "./importar";
 
 const CATS: [string, string][] = [["roteiro", "Roteiro"], ["faq", "Perguntas frequentes"], ["politica", "Política"], ["objecao", "Objeção"], ["juridico_aprovado", "Texto jurídico aprovado"], ["outro", "Outro"]];
 const inp = "bg-bg border border-line rounded p-2 text-sm w-full";
@@ -23,7 +24,7 @@ export default async function Conhecimento({ searchParams }: { searchParams: Pro
             <p className="text-xs text-na mt-1 line-clamp-2">{d.content}</p>
             {canEdit && <div className="flex gap-2 mt-2">{d.status !== "published" && <form action={setStatus.bind(null, d.id, "published")}><button className="text-xs border border-ok text-ok rounded px-2 py-1">Publicar</button></form>}{d.status === "published" && <form action={setStatus.bind(null, d.id, "draft")}><button className="text-xs border border-line text-na rounded px-2 py-1">Despublicar</button></form>}{d.status !== "archived" && <form action={setStatus.bind(null, d.id, "archived")}><button className="text-xs border border-line text-na rounded px-2 py-1">Arquivar</button></form>}</div>}</li>); })}
           {!docs.length && <li className="text-sm text-na">Nenhum documento ainda. Cadastre o primeiro ao lado (roteiros, perguntas frequentes, políticas e textos jurídicos aprovados).</li>}</ul>
-        {canEdit ? <form action={saveDoc} className="bg-surface border border-line rounded-xl p-4 space-y-2 h-fit">
+        {canEdit ? <div className="space-y-4"><ImportForm /><form action={saveDoc} className="bg-surface border border-line rounded-xl p-4 space-y-2 h-fit">
           <h2 className="text-xs text-gold uppercase tracking-wider">{sel ? "Editar documento" : "Novo documento"}</h2>
           {sel && <input type="hidden" name="id" value={sel.id} />}
           <input name="title" required minLength={3} maxLength={200} defaultValue={sel?.title} placeholder="Título" className={inp} />
@@ -31,7 +32,7 @@ export default async function Conhecimento({ searchParams }: { searchParams: Pro
           <textarea name="content" required minLength={20} maxLength={20000} rows={14} defaultValue={sel?.content} placeholder="Conteúdo" className={inp} />
           <label className="text-xs text-na flex gap-2 items-center"><input type="checkbox" name="use_in_lara" defaultChecked={sel?.use_in_lara} /> Liberado para a Lara usar nas respostas aos contatos</label>
           <button className="border border-gold text-gold rounded px-4 py-2 text-xs">Salvar como rascunho</button>{sel && <Link href="/conhecimento" className="text-xs text-na ml-3">Novo</Link>}
-        </form> : <p className="text-xs text-na">Seu perfil consulta a base, mas não edita.</p>}
+        </form></div> : <p className="text-xs text-na">Seu perfil consulta a base, mas não edita.</p>}
       </div>
     </div>
   );
