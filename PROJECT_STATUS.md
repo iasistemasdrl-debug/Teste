@@ -29,3 +29,8 @@ Importação de bases, campanhas/filas (worker), conversas, funil, agenda, IA, v
 - Migrations 5 e 6 aplicadas. 15 testes vitest passando.
 - Não verificado em produção: endpoints de teste de Cartesia, Instantly, Smartlead, MillionVerifier e UAZAPI foram escritos pela documentação pública e ainda não foram exercitados com chaves reais; o resultado do teste mostra o HTTP real.
 - Pendente: worker/filas, voz/SIP, WhatsApp, e-mail, IA, conversas, agenda, conhecimento, relatórios, MFA.
+
+## Central de conversas e Agenda (migration 07)
+Status: **parcial** — telas e regras no banco prontas; envio real, resposta da Lara e lembretes dependem de canais/IA (pendentes).
+Evidência (teste SQL em transação revertida, 14/14): horários livres; agendamento; contato → "reuniao_marcada"; dupla reserva bloqueada; horário fora da grade bloqueado; reagendamento libera horário antigo; cancelamento devolve etapa; resposta humana entra na fila e muda modo para humano; volta para Lara; envio bloqueado com disjuntor de canal aberto; nota interna permitida; envio e agendamento bloqueados para pessoa com restrição.
+Não verificado: interface em navegador real, fluxo ponta a ponta autenticado.

@@ -21,8 +21,8 @@ export const MODULES: Mod[] = [
   { id: "wa", phase: 3, name: "WhatsApp (UAZAPI)", status: "pendente", note: "Webhooks, envio e status. Depende da credencial e da validação de conformidade." },
   { id: "mail", phase: 3, name: "E-mail (Resend, Instantly/Smartlead)", status: "pendente", note: "Domínio próprio, SPF/DKIM/DMARC e webhooks. Depende do domínio verificado." },
   { id: "ai", phase: 3, name: "Lara (IA, memória e ferramentas)", status: "pendente", note: "Adaptadores Claude/OpenAI, ferramentas validadas no backend. Depende da chave." },
-  { id: "inbox", phase: 3, name: "Central de conversas", status: "pendente", note: "Caixa unificada, alternar Lara/humano. Depende dos canais." },
-  { id: "agenda", phase: 3, name: "Agenda e reuniões", status: "pendente", note: "Disponibilidade e anti-conflito (restrição já existe no banco). Interface não iniciada." },
+  { id: "inbox", phase: 3, name: "Central de conversas", status: "parcial", note: "Caixa, atribuição, alternar Lara/humano e respostas humanas na fila prontas e testadas no banco. Envio real e resposta da Lara dependem dos canais e da IA." },
+  { id: "agenda", phase: 3, name: "Agenda e reuniões", status: "parcial", note: "Disponibilidade, horários livres, agendar/cancelar/reagendar sem conflito (testado no banco). Lembretes e Google Calendar pendentes." },
   { id: "kb", phase: 3, name: "Conhecimento, roteiros e Pergunte à Lara", status: "pendente", note: "Base com pgvector, versionamento de prompts. Não iniciado." },
   { id: "reports", phase: 3, name: "Relatórios executivos (PDF/Excel)", status: "pendente", note: "Não iniciado." },
 ];

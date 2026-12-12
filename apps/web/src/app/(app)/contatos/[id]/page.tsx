@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getContext } from "@/lib/supabase/server";
 import { requestNoContact } from "./actions";
+import { openConversation } from "../../conversas/actions";
 
 const mask = (e: string) => e.replace(/(.{2}).+(@.+)/, "$1•••$2");
 const maskPhone = (p: string) => p.replace(/(\+55\d{2})\d+(\d{2})$/, "$1•••••$2");
@@ -32,6 +33,7 @@ export default async function Ficha({ params }: { params: Promise<{ id: string }
         <section className="bg-surface border border-line rounded-xl p-5"><h2 className="text-xs text-gold uppercase tracking-wider mb-2">Precatório</h2>
           <dl className="text-sm space-y-1">{Object.keys(info).length ? Object.entries(info).map(([k, v]) => <div key={k} className="flex justify-between gap-3"><dt className="text-na">{k}</dt><dd>{v}</dd></div>) : <div className="text-na">Sem dados do precatório</div>}</dl></section>
       </div>
+      {canAct && !blocked && <section className="flex flex-wrap gap-2">{([["whatsapp", "WhatsApp"], ["email", "E-mail"], ["voice", "Ligação"]] as const).map(([k, l]) => <form key={k} action={openConversation.bind(null, id, k)}><button className="border border-line rounded px-3 py-1.5 text-xs hover:border-gold">Abrir conversa: {l}</button></form>)}<a href={`/agenda?contact=${id}`} className="border border-gold text-gold rounded px-3 py-1.5 text-xs">Agendar reunião</a></section>}
       {ap?.length ? <section className="bg-surface border border-line rounded-xl p-5 text-sm"><h2 className="text-xs text-gold uppercase tracking-wider mb-2">Reuniões</h2>{ap.map((a, i) => <div key={i}>{String(a.slot)} · {a.status}</div>)}</section> : null}
       <section><h2 className="text-xs text-gold uppercase tracking-wider mb-3">Linha do tempo</h2>
         <ol className="bg-surface border border-line rounded-xl divide-y divide-line text-sm">{timeline.map((e, i) => <li key={i} className="p-3 flex justify-between gap-3"><span>{e.text}</span><span className="text-xs text-na">{new Date(e.t).toLocaleString("pt-BR")}</span></li>)}</ol></section>
