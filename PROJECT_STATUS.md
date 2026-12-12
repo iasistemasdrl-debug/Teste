@@ -10,6 +10,12 @@
 - Schema multi-organização com RLS, auditoria imutável, supressão de contato, anti dupla-reserva (exclusion constraint), idempotência (unique), botão de emergência (RPC `emergency_stop`).
 - Portal Next.js: login, dashboard (contagens reais), Monitoramento e Proteção, incidentes, contatos (lista), auditoria, integrações (catálogo, tudo "não configurado").
 
+## Atualização (12/12, noite)
+- Vercel: projeto `lara-web` no ar (https://lara-web-gamma.vercel.app) com a PRIMEIRA versão. As versões abaixo estão no repositório mas AINDA NÃO publicadas (deploy inline de arquivos grandes não é confiável; falta ligar o GitHub à Vercel).
+- Novo no código (testado por vitest, 9 testes; sem teste ponta a ponta contra o banco): importação CSV/TXT (mapeamento de colunas, relatório prévio, origem/autorização, nunca reativa restrição), funil Kanban com auditoria, `log_audit`, `move_contact_stage`, cache de contexto, `vercel.json` com região gru1.
+- Banco: migration 4 aplicada (funil + auditoria controlada). Usuário master_admin criado.
+- Resend (conta existente): 0 domínios verificados; plano gratuito 100/dia. Sem domínio verificado não há envio real.
+
 ## Não implementado ainda (honesto)
 Importação de bases, campanhas/filas (worker), conversas, funil, agenda, IA, voz/telefonia, WhatsApp, e-mail, base de conhecimento, relatórios, MFA, testes automatizados.
 
