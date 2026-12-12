@@ -6,15 +6,8 @@ import { idHash } from "./hash";
 
 export type NormEvent = { kind: string; event_id: string; provider_message_id?: string; to?: string; email_hash?: string; status?: string; phone?: string; phone_hash?: string; text?: string; optout?: boolean };
 const sha = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 40);
-const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
-
-// Conservador: na dúvida, trata como pedido de não contato (erra para o lado da proteção do titular).
-export function isOptOut(text: string): boolean {
-  const t = fold(text).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
-  if (!t) return false;
-  if (t.length <= 40 && /\b(parar|pare|sair|cancelar|descadastrar|remover|stop)\b/.test(t)) return true;
-  return /\bnao (quero|desejo) (mais )?(receber|contato|mensagem|mensagens|ligacao|ligacoes)\b/.test(t) || /\bnao (me )?(envie|mande|ligue|procure|chame|incomode)\b/.test(t) || /\bpare de (me )?(enviar|mandar|ligar|chamar)\b/.test(t) || /\b(tirar|remover|excluir) (meu|meus) (numero|contato|dados|cadastro)\b/.test(t);
-}
+import { fold, isOptOut } from "./lara-gen/guard";
+export { isOptOut };
 
 export function parseResend(body: any, svixId?: string | null): NormEvent | null {
   const type = String(body?.type ?? ""); const d = body?.data ?? {};

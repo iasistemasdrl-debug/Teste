@@ -5,7 +5,7 @@ import { getContext, supabaseServer } from "@/lib/supabase/server";
 const groups: [string, [string, string][]][] = [
   ["Implantação", [["/implantacao", "Painel de implantação"], ["/controle", "Controle do fluxo"]]],
   ["Operação", [["/", "Visão geral"], ["/contatos", "Credores"], ["/campanhas", "Campanhas"], ["/conversas", "Conversas"], ["/agenda", "Agenda"], ["/funil", "Funil e passagens"]]],
-  ["Canais e Lara", [["/configuracoes", "Integrações"], ["/numeros", "Números e SIP"], ["/fila", "Filas e worker"]]],
+  ["Canais e Lara", [["/configuracoes", "Integrações"], ["/lara", "Lara: prompt e simulador"], ["/lara/auditoria", "Auditoria da Lara"], ["/numeros", "Números e SIP"], ["/fila", "Filas e worker"]]],
   ["Proteção", [["/protecao", "Monitoramento e Proteção"], ["/incidentes", "Incidentes"], ["/auditoria", "Auditoria"]]],
   ["Gestão", [["/custos", "Custos e orçamento"]]],
 ];

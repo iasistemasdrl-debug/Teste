@@ -66,7 +66,7 @@ describe("edge runBatch", () => {
     expect(t.blocked).toBe(1); expect(calls).toContain("worker_heartbeat"); expect(t.rounds).toBeLessThanOrEqual(2);
   });
   it("respeita o orçamento de tempo quando só há adiamentos", async () => {
-    const f = vi.fn(async (u: any) => { const name = String(u).split("/rpc/")[1]; if (name === "worker_claim") return Response.json([job]); if (name === "worker_precheck") return Response.json({ action: "defer", reason: "linha em ritmo" }); return Response.json(null); }) as unknown as typeof fetch;
+    const f = vi.fn(async (u: any, i: any) => { const name = String(u).split("/rpc/")[1]; if (name === "worker_claim") return Response.json(JSON.parse(String(i?.body ?? "{}")).p_queue === "ai" ? [] : [job]); if (name === "worker_precheck") return Response.json({ action: "defer", reason: "linha em ritmo" }); return Response.json(null); }) as unknown as typeof fetch;
     const t = await runBatch({ supabaseUrl: "https://x", anonKey: "k", workerKey: "w", budgetMs: 1000 }, f);
     expect(t.rounds).toBe(1);   // todos adiados: não gira em falso
   });

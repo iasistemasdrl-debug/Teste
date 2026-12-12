@@ -1,7 +1,7 @@
 // Gera supabase/functions/worker/index.ts a partir de apps/worker/src (mesma lógica testada), para rodar como Edge Function (Deno).
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-const parts = ["rpc", "providers", "process", "edge"].map((n) =>
-  readFileSync(`apps/worker/src/${n}.ts`, "utf8").split("\n").filter((l) => !/^import .* from "\.\//.test(l)).join("\n").replace(/^export /gm, ""));
+const parts = ["rpc", "providers", "process", "lara/guard", "lara/prompt", "lara/provider", "lara/turn", "lara/eval", "lara/aiqueue", "edge"].map((n) =>
+  readFileSync(`apps/worker/src/${n}.ts`, "utf8").split("\n").filter((l) => !/^import .* from "\.\.?\//.test(l)).join("\n").replace(/^export /gm, ""));
 const handler = `
 async function sha256hex(s: string) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join(""); }
 function same(a: string, b: string) { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
