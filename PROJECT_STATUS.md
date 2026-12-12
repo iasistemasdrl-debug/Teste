@@ -3,7 +3,7 @@
 ## Infraestrutura
 - Supabase `lara-homologacao` (sa-east-1) criado do zero; nenhum projeto pré-existente foi tocado.
 - Migrations versionadas em `supabase/migrations` (fundação, operação/proteção, hardening) — aplicadas.
-- Vercel: sem projetos prévios; projeto de homologação criado a partir do repositório (ver abaixo).
+- Vercel: BLOQUEADO — a criação do projeto foi recusada (402, saldo em atraso na equipe). Requer ação do usuário (pagamento).
 - Repositório: GitHub `iasistemasdrl-debug/teste` (Gitea não está acessível a esta sessão).
 
 ## Implementado e verificado (build)
