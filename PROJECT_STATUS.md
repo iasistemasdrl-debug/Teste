@@ -54,3 +54,25 @@ Não verificado: formato real dos eventos da UAZAPI; assinatura Svix do Resend (
 Status: **parcial** — função implantada e alcançável (503 "WORKER_KEY não configurada" confirmado via pg_net); **aguardando a chave** (segredo `WORKER_KEY`) para rodar de fato.
 Evidência: ritmo por número testado no banco (1ª mensagem envia; 2ª no mesmo instante adia 10 s; após o intervalo envia); cron `lara-worker` e `lara-purge-jobs` agendados; 11 testes do worker (incluindo runBatch: esvazia fila, heartbeat, não gira em falso quando tudo é adiado); build ok.
 Não verificado: execução ponta a ponta da função com a chave; carga (nenhum teste de 15k mensagens); tempo real de cada lote.
+
+## Lara: IA, simulador e auditoria (migration 11)
+Status: **parcial** — implementado e testado com provedor de IA simulado; **nunca rodou contra a Anthropic real** (sem chave salva).
+Núcleo (apps/worker/src/lara): guardrails determinísticos de entrada (pedido de parar, falecido, humano, irritação) e de saída (promessa, opinião jurídica, coleta excessiva, finge ser humano, sem identificação); qualquer falha da IA → encaminha para humano; auditor com 7 critérios (soma 100) e tetos determinísticos; simulador com 9 cenários sintéticos; versões de prompt com portão (9/9 cenários ou justificativa ≥15 caracteres auditada).
+Telas: `/lara` (prompt, simulador, publicação, configuração; resposta automática DESLIGADA por padrão) e `/lara/auditoria` (revisão humana).
+Evidência: 17/17 testes SQL (revertidos): portão de publicação, rollback, autoreply bloqueado sem pré-requisitos, gatilho cria job `ai.reply`, handoff muda para humano, opt-out restringe o contato e não envia, humano que já respondeu → ignora. 33 testes do worker.
+Permissões testadas com usuário `operator`: não salva prompt, não altera configuração, não lê chave, não publica, não vê avaliações.
+Não verificado: respostas reais do modelo; custo/latência reais; páginas em navegador.
+
+## Base de conhecimento e "Pergunte à Lara" (migration 12)
+Status: **parcial**. Busca textual em português (Postgres), sem vetores. Só documentos publicados; editar publicado → rascunho. Documento só entra nas respostas aos contatos se marcado "liberado para a Lara"; trechos entram no prompt como dados delimitados, e os ids usados ficam na auditoria (`secret.read`). "Pergunte à Lara" (`/conhecimento/pergunte`) responde só com as fontes e cita; perguntas ficam em `kb_questions`.
+Evidência SQL (revertida): rascunho fora da busca; publicado entra; filtro "só Lara"; edição despublica; operador não salva nem publica. Teste de unidade do prompt com fontes.
+Não verificado: qualidade das respostas com a IA real; importação de PDF/DOCX não existe.
+
+## Relatórios em PDF e Excel (migration 13)
+Status: **parcial**. `/relatorios` (tela) e `/api/relatorios?kind&fmt&de&ate` (PDF A4 paisagem e XLSX com uma aba por seção). Seis relatórios: executivo, filas, proteção, IA, custos (admin/financeiro), auditoria (admin). Dados agregados por RPC `report_data` (sem nomes, telefones, e-mails ou documentos), período máx. 366 dias, perfil verificado no banco, cada geração auditada.
+Evidência: os 6 relatórios executam no banco real (poucos dados reais ainda; seções vazias mostram "Sem dados no período"); perfil operator bloqueado; período inválido bloqueado; testes de arquivo (XLSX relido, PDF multipágina com caracteres fora do WinAnsi); PDF renderizado e conferido visualmente.
+Não verificado: download autenticado no navegador; volume grande; envio agendado por e-mail (não existe).
+
+## Segurança (migration 14) — advisor rodado após as migrations 8–13
+Corrigido: funções de gatilho não são mais chamáveis via API; `_rep_sec` com search_path fixo (gatilho de envio retestado).
+Restam avisos conhecidos: funções SECURITY DEFINER executáveis por `authenticated` (cada uma valida perfil internamente) e por `anon` (`worker_*` e `webhook_ingest`, que exigem chave/token); `log_audit` aceita qualquer membro (o autor registrado é sempre o próprio usuário); `pg_net` no schema public; **proteção contra senhas vazadas desligada (ação sua no painel Auth)**.

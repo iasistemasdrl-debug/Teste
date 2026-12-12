@@ -21,3 +21,9 @@ O worker roda como **Edge Function `worker`** (Deno) no próprio Supabase, gerad
 Desempenho: índices parciais para claim, por linha e por id do provedor; descarte de jobs concluídos com mais de 90 dias (cron diário); invocações sobrepostas são seguras (lease).
 Limites conhecidos: tempo máximo por execução da Edge Function; voz SIP em tempo real exigirá processo contínuo (outra linguagem/host) — o contrato `worker_*` não muda, e `apps/worker` (Node) segue como alternativa.
 Segredo necessário: `WORKER_KEY` nos segredos da função (valor gerado em Filas e worker, rótulo `supabase-edge`).
+
+## Lara, base de conhecimento e relatórios
+- IA: fila `ai` no mesmo worker; a resposta vira mensagem `queued` e passa pelo envio normal (nenhum caminho novo de envio). Guardrails determinísticos antes e depois do modelo; falha da IA → humano. Auditor independente grava `ai_evaluations`.
+- Conhecimento: `kb_documents` com `tsvector` português (GIN); `_kb_search` interna (OR entre termos, só publicados); a chave da Anthropic só chega ao servidor Next via RPC com checagem de perfil.
+- Relatórios: `report_data` (SECURITY DEFINER, agregados) → `report-files.ts` (exceljs, pdf-lib) → `/api/relatorios`.
+- O núcleo da Lara é copiado de `apps/worker/src/lara` para `apps/web/src/lib/lara-gen` por `scripts/sync-lara.mjs` (a Vercel só vê `apps/web`).
