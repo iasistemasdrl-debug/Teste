@@ -51,3 +51,23 @@ describe("worker", () => {
     await expect(processQueue(rpc as any, fetch, "email")).resolves.toBeTruthy(); spy.mockRestore();
   });
 });
+
+import { runBatch } from "./edge";
+describe("edge runBatch", () => {
+  it("esvazia a fila, registra heartbeat e para sem trabalho", async () => {
+    let n = 0; const calls: string[] = [];
+    const f = vi.fn(async (u: any, i: any) => {
+      const name = String(u).split("/rpc/")[1]; calls.push(name); const q = JSON.parse(String(i.body));
+      if (name === "worker_claim") { n++; return Response.json(n === 1 && q.p_queue === "email" ? [{ ...job, id: "j9" }] : []); }
+      if (name === "worker_precheck") return Response.json({ action: "block", reason: "x" });
+      return Response.json(null);
+    }) as unknown as typeof fetch;
+    const t = await runBatch({ supabaseUrl: "https://x", anonKey: "k", workerKey: "w" }, f);
+    expect(t.blocked).toBe(1); expect(calls).toContain("worker_heartbeat"); expect(t.rounds).toBeLessThanOrEqual(2);
+  });
+  it("respeita o orçamento de tempo quando só há adiamentos", async () => {
+    const f = vi.fn(async (u: any) => { const name = String(u).split("/rpc/")[1]; if (name === "worker_claim") return Response.json([job]); if (name === "worker_precheck") return Response.json({ action: "defer", reason: "linha em ritmo" }); return Response.json(null); }) as unknown as typeof fetch;
+    const t = await runBatch({ supabaseUrl: "https://x", anonKey: "k", workerKey: "w", budgetMs: 1000 }, f);
+    expect(t.rounds).toBe(1);   // todos adiados: não gira em falso
+  });
+});

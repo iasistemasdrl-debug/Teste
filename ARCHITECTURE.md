@@ -16,5 +16,8 @@ Integrações e linhas (token UAZAPI, senha SIP) ficam no **Supabase Vault**; le
 ## Números e SIP
 Tabela `channel_lines` (kind `whatsapp|sip`): cadastro por número dentro do sistema, `settings` sem segredo, `secret_id` → Vault, `status` (untested/connected/failed), `enabled` (só após teste conectado), `daily_limit`. Linha SIP não é ativável enquanto não existir teste de registro (worker de telefonia pendente).
 
-## Hospedagem do worker
-**Pendente de autorização** (nada contratado). Opções: container em Railway/Fly/VPS. Variáveis: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `WORKER_KEY`, opcional `POLL_MS`, `PORT`.
+## Hospedagem do worker (decisão: Supabase)
+O worker roda como **Edge Function `worker`** (Deno) no próprio Supabase, gerada de `apps/worker/src` por `scripts/build-edge-worker.mjs` (mesma lógica testada). `pg_cron` chama a função a cada 30 s **somente quando há job vencido** (mais um sinal de vida a cada ~5 min); a autenticação é o hash SHA-256 da chave `supabase-edge` (a função compara com o hash da sua própria `WORKER_KEY`). Cada invocação processa lotes por até ~20 s: e-mail com concorrência 2 (limite do Resend), WhatsApp com concorrência 5, mas **ritmado por número** no banco (`min_interval_s`, reserva atômica via `FOR UPDATE SKIP LOCKED`) para evitar rajadas e bloqueios.
+Desempenho: índices parciais para claim, por linha e por id do provedor; descarte de jobs concluídos com mais de 90 dias (cron diário); invocações sobrepostas são seguras (lease).
+Limites conhecidos: tempo máximo por execução da Edge Function; voz SIP em tempo real exigirá processo contínuo (outra linguagem/host) — o contrato `worker_*` não muda, e `apps/worker` (Node) segue como alternativa.
+Segredo necessário: `WORKER_KEY` nos segredos da função (valor gerado em Filas e worker, rótulo `supabase-edge`).

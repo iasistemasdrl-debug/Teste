@@ -16,11 +16,11 @@ export default async function Fila() {
   ]);
   const js = (jobs as any[] | null) ?? [], ks = (keys as any[] | null) ?? [];
   const count = (s: string) => js.filter((j) => j.status === s).length;
-  const live = ks.find((k) => !k.revoked_at && k.last_seen_at && Date.now() - new Date(k.last_seen_at).getTime() < 60_000);
+  const live = ks.find((k) => !k.revoked_at && k.last_seen_at && Date.now() - new Date(k.last_seen_at).getTime() < (k.last_info?.runtime === "supabase-edge" ? 7 * 60_000 : 60_000));
   return (
     <div className="space-y-5">
       <h1 className="text-3xl">Filas e worker</h1>
-      <p className={`text-sm ${live ? "text-ok" : "text-warn"}`}>{live ? `Worker ativo (último sinal há ${ago(live.last_seen_at)}).` : "Nenhum worker conectado. As mensagens ficam na fila e nada é enviado até o worker rodar (hospedagem pendente de autorização)."}</p>
+      <p className={`text-sm ${live ? "text-ok" : "text-warn"}`}>{live ? `Worker ativo${live.last_info?.runtime === "supabase-edge" ? " (Supabase Edge Function)" : ""} (último sinal há ${ago(live.last_seen_at)}).` : "Nenhum worker conectado. As mensagens ficam na fila e nada é enviado até o worker rodar (gere a chave "supabase-edge" abaixo e cadastre-a nos segredos da função)."}</p>
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">{[["queued", "Na fila"], ["leased", "Em envio"], ["done", "Concluídos"], ["dead", "Falhas (DLQ)"], ["blocked", "Bloqueados"]].map(([k, l]) => <div key={k} className="bg-surface border border-line rounded-xl p-3"><div className={`text-2xl ${ST[k]}`}>{count(k)}</div><div className="text-xs text-na">{l}</div></div>)}</div>
       <section className="bg-surface border border-line rounded-xl p-4 space-y-3">
         <h2 className="text-xs text-gold uppercase tracking-wider">Chaves do worker</h2>

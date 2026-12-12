@@ -49,3 +49,8 @@ Evidência SQL (13/13, revertido): entrega atualiza mensagem; duplicado ignorado
 Evidência de código: 32 testes web (detecção de opt-out com falsos positivos/negativos, parsers, handler: 401/400/413/500) + 9 worker; build ok.
 Senha: `/conta` (exige senha atual; política 12+ caracteres com letras e números), `/recuperar` (resposta igual exista ou não o e-mail), `/auth/callback` (recuperação dispensa a senha atual por 10 min).
 Não verificado: formato real dos eventos da UAZAPI; assinatura Svix do Resend (usamos token na URL; não há verificação de assinatura); envio do e-mail de recuperação — o **Site URL / Redirect URLs do Supabase Auth precisam ser ajustados no painel** para https://lara-web-gamma.vercel.app, senão o link aponta para o endereço padrão.
+
+## Worker no Supabase + desempenho (migration 10)
+Status: **parcial** — função implantada e alcançável (503 "WORKER_KEY não configurada" confirmado via pg_net); **aguardando a chave** (segredo `WORKER_KEY`) para rodar de fato.
+Evidência: ritmo por número testado no banco (1ª mensagem envia; 2ª no mesmo instante adia 10 s; após o intervalo envia); cron `lara-worker` e `lara-purge-jobs` agendados; 11 testes do worker (incluindo runBatch: esvazia fila, heartbeat, não gira em falso quando tudo é adiado); build ok.
+Não verificado: execução ponta a ponta da função com a chave; carga (nenhum teste de 15k mensagens); tempo real de cada lote.
