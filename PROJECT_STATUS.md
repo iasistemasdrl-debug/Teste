@@ -23,3 +23,9 @@ Importação de bases, campanhas/filas (worker), conversas, funil, agenda, IA, v
 - Nenhuma credencial de fornecedor (Anthropic, Cartesia, SIP, UAZAPI etc.) disponível.
 - Nenhum usuário/organização criado ainda (precisa de primeiro admin).
 - Campanhas reais dependem de validação jurídica e origem da base.
+
+## Atualização (12/12, noite 2)
+- Novo: Painel de Implantação (/implantacao) com mapa de interligação e estado real das ferramentas; Controle do fluxo (/controle) com disjuntores por canal/fornecedor (parar: supervisor; retomar: admin + motivo); Custos e orçamento (/custos, alerta 80%); Campanhas (criar, público elegível, ativar com travas); Ficha do contato com linha do tempo e pedido de não contato; Integrações com teste REAL de conexão (Anthropic, OpenAI, Cartesia, Resend, Instantly, Smartlead, MillionVerifier, UAZAPI) e segredos no Supabase Vault.
+- Migrations 5 e 6 aplicadas. 15 testes vitest passando.
+- Não verificado em produção: endpoints de teste de Cartesia, Instantly, Smartlead, MillionVerifier e UAZAPI foram escritos pela documentação pública e ainda não foram exercitados com chaves reais; o resultado do teste mostra o HTTP real.
+- Pendente: worker/filas, voz/SIP, WhatsApp, e-mail, IA, conversas, agenda, conhecimento, relatórios, MFA.

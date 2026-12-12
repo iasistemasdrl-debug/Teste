@@ -3,9 +3,11 @@ import { redirect } from "next/navigation";
 import { getContext, supabaseServer } from "@/lib/supabase/server";
 
 const groups: [string, [string, string][]][] = [
-  ["Operação", [["/", "Visão geral"], ["/contatos", "Credores"], ["/funil", "Funil e passagens"]]],
+  ["Implantação", [["/implantacao", "Painel de implantação"], ["/controle", "Controle do fluxo"]]],
+  ["Operação", [["/", "Visão geral"], ["/contatos", "Credores"], ["/campanhas", "Campanhas"], ["/funil", "Funil e passagens"]]],
   ["Canais e Lara", [["/configuracoes", "Integrações"]]],
   ["Proteção", [["/protecao", "Monitoramento e Proteção"], ["/incidentes", "Incidentes"], ["/auditoria", "Auditoria"]]],
+  ["Gestão", [["/custos", "Custos e orçamento"]]],
 ];
 
 async function logout() { "use server"; const sb = await supabaseServer(); await sb.auth.signOut(); redirect("/login"); }

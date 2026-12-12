@@ -1,0 +1,41 @@
+// Registro de módulos do sistema. Status mantido manualmente a cada entrega (fonte: PROJECT_STATUS.md).
+// "pronto" = implementado e testado; "parcial" = parte implementada; "pendente" = não iniciado.
+export type ModStatus = "pronto" | "parcial" | "pendente";
+export type Mod = { id: string; name: string; phase: 1 | 2 | 3; status: ModStatus; note: string; href?: string };
+
+export const MODULES: Mod[] = [
+  // Fase 1: fundação e controle
+  { id: "auth", phase: 1, name: "Acesso e perfis", status: "parcial", note: "Login e 7 perfis com RLS. Falta MFA, recuperação de senha e convite de usuários.", href: "/" },
+  { id: "audit", phase: 1, name: "Auditoria e rastreabilidade", status: "parcial", note: "Auditoria imutável e linha do tempo por contato. Falta trace_id ponta a ponta nos canais.", href: "/auditoria" },
+  { id: "protect", phase: 1, name: "Proteção e botão de emergência", status: "parcial", note: "Disjuntores por canal/organização e interrupção geral. Falta motor automático de regras.", href: "/controle" },
+  { id: "integ", phase: 1, name: "Integrações (cofre + teste real)", status: "pronto", note: "Credenciais no Vault, teste real de conexão e ativação só após teste.", href: "/configuracoes" },
+  { id: "cost", phase: 1, name: "Controle de custos", status: "parcial", note: "Lançamento manual e orçamento com alerta de 80%. Falta leitura automática dos fornecedores.", href: "/custos" },
+  // Fase 2: base e campanhas
+  { id: "import", phase: 2, name: "Importação de bases", status: "parcial", note: "CSV/TXT com relatório prévio. Falta Excel/HTML e teste de volume (15–25 mil).", href: "/contatos/importar" },
+  { id: "crm", phase: 2, name: "Credores e ficha única", status: "parcial", note: "Ficha com linha do tempo e pedido de não contato. Faltam gravações, resumos e documentos.", href: "/contatos" },
+  { id: "funnel", phase: 2, name: "Funil de atendimento", status: "pronto", note: "11 etapas, arrastar e soltar, auditado.", href: "/funil" },
+  { id: "camp", phase: 2, name: "Campanhas", status: "parcial", note: "Criar, selecionar público elegível, ativar/pausar/encerrar com travas. Falta worker e filas.", href: "/campanhas" },
+  { id: "worker", phase: 2, name: "Worker e filas (Fastify + BullMQ)", status: "pendente", note: "Servidor persistente para filas, retentativas e dead-letter. Não iniciado." },
+  // Fase 3: canais e inteligência
+  { id: "voice", phase: 3, name: "Voz e telefonia SIP", status: "pendente", note: "Gateway SIP/RTP, STT, Cartesia e transferência. Depende de operadora e credenciais." },
+  { id: "wa", phase: 3, name: "WhatsApp (UAZAPI)", status: "pendente", note: "Webhooks, envio e status. Depende da credencial e da validação de conformidade." },
+  { id: "mail", phase: 3, name: "E-mail (Resend, Instantly/Smartlead)", status: "pendente", note: "Domínio próprio, SPF/DKIM/DMARC e webhooks. Depende do domínio verificado." },
+  { id: "ai", phase: 3, name: "Lara (IA, memória e ferramentas)", status: "pendente", note: "Adaptadores Claude/OpenAI, ferramentas validadas no backend. Depende da chave." },
+  { id: "inbox", phase: 3, name: "Central de conversas", status: "pendente", note: "Caixa unificada, alternar Lara/humano. Depende dos canais." },
+  { id: "agenda", phase: 3, name: "Agenda e reuniões", status: "pendente", note: "Disponibilidade e anti-conflito (restrição já existe no banco). Interface não iniciada." },
+  { id: "kb", phase: 3, name: "Conhecimento, roteiros e Pergunte à Lara", status: "pendente", note: "Base com pgvector, versionamento de prompts. Não iniciado." },
+  { id: "reports", phase: 3, name: "Relatórios executivos (PDF/Excel)", status: "pendente", note: "Não iniciado." },
+];
+
+// Nós do mapa de interligação: cada nó é pronto quando o que ele exige estiver realmente pronto.
+export const FLOW = [
+  { id: "base", label: "Base de credores", needs: "dados" },
+  { id: "camp", label: "Campanhas", needs: "modulo:camp" },
+  { id: "voz", label: "Voz + telefonia", needs: "int:cartesia,sip" },
+  { id: "wa", label: "WhatsApp", needs: "int:uazapi" },
+  { id: "mail", label: "E-mail", needs: "int:resend" },
+  { id: "ia", label: "Lara (IA)", needs: "int:anthropic" },
+  { id: "inbox", label: "Conversas", needs: "modulo:inbox" },
+  { id: "agenda", label: "Agenda", needs: "modulo:agenda" },
+  { id: "funil", label: "Funil", needs: "modulo:funnel" },
+] as const;

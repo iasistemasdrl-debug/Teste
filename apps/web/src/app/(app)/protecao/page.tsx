@@ -20,15 +20,16 @@ export default async function Protecao() {
     sb.from("alert_history").select("message,sent_at").eq("organization_id", o).order("sent_at", { ascending: false }).limit(1),
   ]);
   const stopped = (breakers ?? []).some((b) => b.scope === "organization");
+  const chOpen = (k: string) => stopped || (breakers ?? []).some((b) => b.scope === "channel" && b.key === k);
   const active = (nums ?? []).filter((n) => n.status === "active").length;
   const total = nums?.length ?? 0;
   const crit = (inc ?? []).filter((i) => i.severity === "critical").length;
-  const tel: Level = stopped ? "crit" : total === 0 ? "na" : active === total ? "ok" : "warn";
+  const tel: Level = chOpen("voice") ? "crit" : total === 0 ? "na" : active === total ? "ok" : "warn";
   // Sem integração/telemetria real ainda: canais sem fonte de dados ficam cinza, nunca verde simulado.
   const rows: [string, Level, string][] = [
     ["Telefonia", tel, total ? `${active}/${total} números ativos` : "Nenhum número cadastrado"],
-    ["WhatsApp", stopped ? "crit" : "na", "Integração UAZAPI não configurada"],
-    ["E-mail", stopped ? "crit" : "na", "SPF/DKIM/DMARC ainda não verificados"],
+    ["WhatsApp", chOpen("whatsapp") ? "crit" : "na", "Integração UAZAPI não configurada"],
+    ["E-mail", chOpen("email") ? "crit" : "na", "SPF/DKIM/DMARC ainda não verificados"],
     ["Inteligência artificial", stopped ? "crit" : "na", "Provedor não configurado"],
     ["Banco de dados", "ok", "Respondendo (consulta desta página concluída)"],
     ["Segurança", crit ? "crit" : "ok", `${crit} incidente(s) crítico(s) abertos`],
