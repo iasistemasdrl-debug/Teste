@@ -62,6 +62,7 @@ describe("simulador", () => {
 
 import { normalizeHistory } from "./turn";
 import { processAi } from "./aiqueue";
+import { withKnowledge } from "./prompt";
 describe("histórico", () => {
   it("ancora em user e junta papéis consecutivos", () => { const h = normalizeHistory([{ role: "assistant", content: "Olá" }, { role: "assistant", content: "tudo bem?" }, { role: "user", content: "oi" }], "e aí"); expect(h[0]).toEqual({ role: "user", content: "(início da conversa)" }); expect(h.map((m) => m.role)).toEqual(["user", "assistant", "user"]); expect(h[2].content).toBe("oi\ne aí"); });
 });
@@ -79,6 +80,13 @@ describe("fila ai (worker)", () => {
     const s = await processAi(t.rpc, t.f); expect(s.done).toBe(1);
     const commit = t.calls.find((c) => c.n === "worker_ai_commit")!.a.p_r; expect(commit.action).toBe("none"); expect(commit.evaluation.score).toBe(90); expect(commit.in_tokens).toBe(20);
   });
+  it("fontes da base de conhecimento entram no prompt como dados delimitados", async () => {
+    let sys = "";
+    const t = mk({ ...ctx, kb: [{ id: "k1", title: "Quem somos", category: "faq", content: "A Reis Lobo atua com precatórios." }] }, (b) => { if (!b.system.startsWith("Você é um auditor")) sys = b.system; return b.system.startsWith("Você é um auditor") ? reply("{}") : reply(goodReply); });
+    await processAi(t.rpc, t.f);
+    expect(sys).toContain("<<<FONTES"); expect(sys).toContain("[FONTE 1] Quem somos"); expect(sys.startsWith("sys")).toBe(true);
+  });
+  it("sem fontes o prompt não muda", () => { expect(withKnowledge("sys", [])).toBe("sys"); expect(withKnowledge("sys", undefined)).toBe("sys"); });
   it("pulado/adiado não chama a IA", async () => { const t = mk({ action: "skip", reason: "humano já respondeu" }, () => { throw new Error("não deveria"); }); expect((await processAi(t.rpc, t.f)).skipped).toBe(1); const d = mk({ action: "defer", reason: "x" }, () => { throw new Error("x"); }); expect((await processAi(d.rpc, d.f)).deferred).toBe(1); });
   it("IA fora do ar vira encaminhamento humano (commit com handoff)", async () => { const t = mk(ctx, () => new Response("", { status: 529 })); await processAi(t.rpc, t.f); expect(t.calls.find((c) => c.n === "worker_ai_commit")!.a.p_r).toMatchObject({ action: "handoff", via: "fallback" }); });
   it("audit_pct 0 não chama o auditor", async () => { let judged = false; const t = mk({ ...ctx, audit_pct: 0 }, (b) => { if (b.system.startsWith("Você é um auditor")) judged = true; return reply(goodReply); }); await processAi(t.rpc, t.f, () => 0.5); expect(judged).toBe(false); });

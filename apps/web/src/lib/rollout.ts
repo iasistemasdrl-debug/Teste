@@ -23,7 +23,7 @@ export const MODULES: Mod[] = [
   { id: "ai", phase: 3, name: "Lara (IA, memória e ferramentas)", status: "parcial", note: "Núcleo, simulador, auditoria e fila de respostas implementados e testados com provedor simulado; NÃO validado com a Anthropic real (sem chave). Resposta automática desligada por padrão." },
   { id: "inbox", phase: 3, name: "Central de conversas", status: "parcial", note: "Caixa, atribuição, alternar Lara/humano e respostas humanas na fila prontas e testadas no banco. Envio real e resposta da Lara dependem dos canais e da IA." },
   { id: "agenda", phase: 3, name: "Agenda e reuniões", status: "parcial", note: "Disponibilidade, horários livres, agendar/cancelar/reagendar sem conflito (testado no banco). Lembretes e Google Calendar pendentes." },
-  { id: "kb", phase: 3, name: "Conhecimento, roteiros e Pergunte à Lara", status: "pendente", note: "Base com pgvector, versionamento de prompts. Não iniciado." },
+  { id: "kb", phase: 3, name: "Conhecimento, roteiros e Pergunte à Lara", status: "parcial", note: "Base com busca textual em português (sem vetores), publicação com aprovação, uso opcional pela Lara e consulta interna \"Pergunte à Lara\". Não validado com a Anthropic real; sem importação de arquivos (PDF/DOCX)." },
   { id: "reports", phase: 3, name: "Relatórios executivos (PDF/Excel)", status: "pendente", note: "Não iniciado." },
 ];
 
