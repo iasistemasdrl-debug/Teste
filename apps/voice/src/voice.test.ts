@@ -85,7 +85,7 @@ describe("gateway de voz", () => {
     expect(t.calls.map((c) => c.n)).toEqual(["worker_claim", "worker_call_precheck", "worker_call_update", "worker_call_update", "worker_call_finish"]);
     expect(t.calls[4].a).toMatchObject({ p_status: "completed", p_outcome: "optout", p_duration_s: 42, p_transient: false });
   });
-  it("falha do motor vira "failed" definitivo (não rediscar sozinho: pode ter chamado)", async () => {
+  it("falha do motor vira falha definitiva (não rediscar sozinho: pode ter chamado)", async () => {
     const t = mk(dialPre); await processVoice({ rpc: t.rpc, engine: engine(new Error("motor caiu")) });
     expect(t.calls.at(-1)!.a).toMatchObject({ p_status: "failed", p_transient: false });
   });
