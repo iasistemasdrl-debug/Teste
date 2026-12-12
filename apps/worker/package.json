@@ -1,0 +1,5 @@
+{
+  "name": "worker", "private": true, "type": "module", "version": "0.1.0",
+  "scripts": { "start": "tsx src/index.ts", "test": "vitest run", "typecheck": "tsc --noEmit" },
+  "devDependencies": { "tsx": "^4.20.0", "typescript": "^5.9.0", "vitest": "^3.2.0", "@types/node": "^22.0.0" }
+}

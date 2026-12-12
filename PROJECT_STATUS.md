@@ -34,3 +34,10 @@ Importação de bases, campanhas/filas (worker), conversas, funil, agenda, IA, v
 Status: **parcial** — telas e regras no banco prontas; envio real, resposta da Lara e lembretes dependem de canais/IA (pendentes).
 Evidência (teste SQL em transação revertida, 14/14): horários livres; agendamento; contato → "reuniao_marcada"; dupla reserva bloqueada; horário fora da grade bloqueado; reagendamento libera horário antigo; cancelamento devolve etapa; resposta humana entra na fila e muda modo para humano; volta para Lara; envio bloqueado com disjuntor de canal aberto; nota interna permitida; envio e agendamento bloqueados para pessoa com restrição.
 Não verificado: interface em navegador real, fluxo ponta a ponta autenticado.
+
+## Worker, filas, e-mail (Resend) e cadastro de números/SIP (migration 08)
+Status: **parcial** — implementado e testado com provedores simulados; nada enviado de verdade; worker não hospedado.
+Evidência SQL (transação revertida, 14/14): gatilho cria job ao enfileirar mensagem; claim com lease; precheck devolve envio; falha transitória reagenda com backoff; restrição de contato entre fila e envio bloqueia; disjuntor aberto adia; conclusão marca mensagem "sent"; chave de worker inválida rejeitada; após esgotar tentativas vai para DLQ; enqueue duplicado ignorado; ativar linha sem teste bloqueado; token da linha lido do Vault e ausente das colunas visíveis.
+Evidência de código: 9 testes do worker (idempotency key, bloqueio/adiamento sem HTTP, 5xx transitório, 401 definitivo, WhatsApp incerto não repete, SSRF por subdomínio) + 4 testes UAZAPI; build ok.
+Não verificado: endpoints reais da UAZAPI e do Resend com credenciais; interface em navegador; worker rodando contra o banco real; webhooks de status/recebimento.
+Documentos: ARCHITECTURE.md e INTEGRATIONS.md criados.

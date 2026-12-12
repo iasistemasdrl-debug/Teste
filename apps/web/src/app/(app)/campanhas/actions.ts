@@ -29,15 +29,18 @@ export async function setStatus(id: string, to: "running" | "paused" | "ended"):
   const c = await getContext(); id = z.string().uuid().parse(id);
   if (!c?.orgId || !ops.includes(c.role ?? "")) return;
   if (to === "running") {
-    const [{ data: camp }, { data: br }, { data: ints }] = await Promise.all([
+    const [{ data: camp }, { data: br }, { data: ints }, { data: lns }] = await Promise.all([
       c.sb.from("campaigns").select("channels,status").eq("id", id).single(),
       c.sb.from("circuit_breakers").select("scope,key").eq("organization_id", c.orgId).eq("state", "open"),
       c.sb.rpc("list_integrations", { org: c.orgId }),
+      c.sb.from("channel_lines").select("kind").eq("organization_id", c.orgId).eq("enabled", true).eq("status", "connected"),
     ]);
+    const lineKinds = new Set((lns ?? []).map((l) => l.kind));
+    const LINE: Record<string, string> = { voice: "sip", whatsapp: "whatsapp" };
     if (!camp || camp.status === "ended") return;
     const open = new Set((br ?? []).map((b) => `${b.scope}:${b.key}`));
     const enabled = new Set((ints as any[] | null)?.filter((i) => i.enabled).map((i) => i.provider));
-    const blocked = open.has("organization:all") || open.has(`campaign:${id}`) || camp.channels.some((ch: string) => open.has(`channel:${ch}`) || !INTEG[ch].every((p) => enabled.has(p)));
+    const blocked = open.has("organization:all") || open.has(`campaign:${id}`) || camp.channels.some((ch: string) => open.has(`channel:${ch}`) || !INTEG[ch].every((p) => enabled.has(p)) || (ch in LINE && !lineKinds.has(LINE[ch])));
     if (blocked) { await c.sb.rpc("log_audit", { org: c.orgId, p_action: "campaign.start_blocked", p_entity_type: "campaign", p_entity_id: id, p_details: {} }); revalidatePath("/campanhas"); return; }
   }
   await c.sb.from("campaigns").update({ status: to }).eq("id", id);

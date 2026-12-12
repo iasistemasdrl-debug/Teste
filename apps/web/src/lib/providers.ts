@@ -24,7 +24,7 @@ export const PROVIDERS: Provider[] = [
     test: async (k) => { const r = await get("https://api.openai.com/v1/models", { Authorization: `Bearer ${k}` }); return r.ok ? { ok: true, message: `${(r.body?.data ?? []).length} modelos disponíveis` } : fail(r); } },
   { id: "cartesia", name: "Cartesia", purpose: "Voz (síntese)", link: "https://play.cartesia.ai/keys", fields: [{ key: "key", label: "Chave de API", secret: true }],
     test: async (k) => { const r = await get("https://api.cartesia.ai/voices?limit=1", { "X-API-Key": k, "Cartesia-Version": "2025-04-16" }); return r.ok ? { ok: true, message: "Chave válida" } : fail(r); } },
-  { id: "resend", name: "Resend", purpose: "E-mail transacional", link: "https://resend.com/api-keys", fields: [{ key: "key", label: "Chave de API", secret: true }],
+  { id: "resend", name: "Resend", purpose: "E-mail transacional", link: "https://resend.com/api-keys", fields: [{ key: "from", label: "Remetente (ex.: Lara <lara@seudominio.com.br>)", placeholder: "Lara <lara@seudominio.com.br>" }, { key: "key", label: "Chave de API", secret: true }],
     test: async (k) => { const r = await get("https://api.resend.com/domains", { Authorization: `Bearer ${k}` }); if (!r.ok) return fail(r);
       const d: any[] = r.body?.data ?? []; return { ok: true, message: `${d.length} domínio(s); verificados: ${d.filter((x) => x.status === "verified").length}` }; } },
   { id: "instantly", name: "Instantly", purpose: "Prospecção por e-mail", link: "https://app.instantly.ai/app/settings/integrations", fields: [{ key: "key", label: "Chave de API (V2)", secret: true }],
@@ -33,9 +33,9 @@ export const PROVIDERS: Provider[] = [
     test: async (k) => { const r = await get(`https://server.smartlead.ai/api/v1/campaigns/?api_key=${encodeURIComponent(k)}`); return r.ok ? { ok: true, message: "Chave válida" } : fail(r); } },
   { id: "millionverifier", name: "MillionVerifier", purpose: "Validação de e-mails", link: "https://app.millionverifier.com/api", fields: [{ key: "key", label: "Chave de API", secret: true }],
     test: async (k) => { const r = await get(`https://api.millionverifier.com/api/v3/credits?api_key=${encodeURIComponent(k)}`); return r.ok && r.body && !r.body.error ? { ok: true, message: `Créditos: ${r.body.credits ?? "n/d"}` } : r.ok ? { ok: false, message: "Chave recusada" } : fail(r); } },
-  { id: "uazapi", name: "UAZAPI", purpose: "WhatsApp", link: "https://docs.uazapi.com", fields: [{ key: "subdomain", label: "Subdomínio do servidor (ex.: minhaempresa)", placeholder: "minhaempresa" }, { key: "key", label: "Token da instância", secret: true }],
+  { id: "uazapi", name: "UAZAPI (servidor)", purpose: "WhatsApp: conta do servidor; cada número é cadastrado em Números e SIP", link: "https://docs.uazapi.com", fields: [{ key: "subdomain", label: "Subdomínio do servidor (ex.: minhaempresa)", placeholder: "minhaempresa" }, { key: "key", label: "Admin token do servidor (cria instâncias por número)", secret: true }],
     test: async (k, s) => { const sub = (s.subdomain ?? "").trim().toLowerCase(); if (!/^[a-z0-9-]{2,40}$/.test(sub)) return { ok: false, message: "Subdomínio inválido" };
-      const r = await get(`https://${sub}.uazapi.com/instance/status`, { token: k }); return r.ok ? { ok: true, message: `Instância respondeu: ${String(r.body?.instance?.status ?? r.body?.status ?? "ok").slice(0, 40)}` } : fail(r); } },
+      const r = await get(`https://${sub}.uazapi.com/instance/all`, { admintoken: k }); return r.ok ? { ok: true, message: `Servidor respondeu: ${Array.isArray(r.body) ? r.body.length : "?"} instância(s)` } : fail(r); } },
   { id: "sip", name: "Telefonia SIP (DirectCall/Vozio)", purpose: "Chamadas de voz", link: "https://directcall.com.br", fields: [{ key: "host", label: "Servidor SIP" }, { key: "user", label: "Usuário SIP" }, { key: "key", label: "Senha SIP", secret: true }], test: null,
     note: "Sem API pública de teste: o registro SIP é validado pelo worker de telefonia (ainda não implementado). Status permanece não testado." },
 ];
