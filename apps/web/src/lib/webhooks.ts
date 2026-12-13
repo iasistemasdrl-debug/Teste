@@ -4,15 +4,20 @@ import { createHash } from "node:crypto";
 import { normalizePhoneBR } from "./normalize";
 import { idHash } from "./hash";
 
-export type NormEvent = { kind: string; event_id: string; provider_message_id?: string; to?: string; email_hash?: string; status?: string; phone?: string; phone_hash?: string; text?: string; optout?: boolean };
+export type NormEvent = { kind: string; event_id: string; provider_message_id?: string; to?: string; email_hash?: string; status?: string; phone?: string; phone_hash?: string; text?: string; optout?: boolean; from?: string; subject?: string };
 const sha = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 40);
 import { fold, isOptOut } from "./lara-gen/guard";
 export { isOptOut };
 
 export function parseResend(body: any, svixId?: string | null): NormEvent | null {
   const type = String(body?.type ?? ""); const d = body?.data ?? {};
-  const map: Record<string, string> = { "email.delivered": "email.delivered", "email.bounced": "email.bounced", "email.complained": "email.complained" };
+  const map: Record<string, string> = { "email.delivered": "email.delivered", "email.bounced": "email.bounced", "email.complained": "email.complained", "email.received": "email.inbound" };
   const kind = map[type]; if (!kind) return null;
+  if (kind === "email.inbound") {   // resposta do credor (formato público do Resend; não validado com tráfego real)
+    const from = String(d.from ?? "").toLowerCase().slice(0, 200); const emailId = String(d.email_id ?? d.id ?? "");
+    if (!from || !emailId) return null;
+    return { kind, event_id: svixId ? `resend:${svixId}` : `resend:${sha(`in:${emailId}`)}`, provider_message_id: emailId, from, subject: String(d.subject ?? "").slice(0, 200) };
+  }
   const to = Array.isArray(d.to) ? String(d.to[0] ?? "") : String(d.to ?? "");
   const emailId = String(d.email_id ?? "");
   const e: NormEvent = { kind, event_id: svixId ? `resend:${svixId}` : `resend:${sha(`${type}:${emailId}:${to}`)}`, provider_message_id: emailId, to: to.toLowerCase().slice(0, 200) };

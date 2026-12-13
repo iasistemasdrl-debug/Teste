@@ -37,3 +37,12 @@ describe("handleWebhook", () => {
     expect((await handleWebhook(mk(`org=${org}&t=${tok}`, {}), "resend", parse, (async () => new Response("", { status: 503 })) as any)).status).toBe(500);
   });
 });
+
+import { parseResend as pr } from "./webhooks";
+describe("e-mail recebido", () => {
+  it("normaliza email.received como retorno do credor", () => {
+    const e = pr({ type: "email.received", data: { email_id: "abc", from: "Maria <MARIA@x.com>", subject: "Sobre meu precatório" } }, "msg_1");
+    expect(e).toMatchObject({ kind: "email.inbound", event_id: "resend:msg_1", from: "maria <maria@x.com>", subject: "Sobre meu precatório" });
+  });
+  it("ignora evento sem remetente", () => { expect(pr({ type: "email.received", data: { email_id: "abc" } })).toBeNull(); });
+});
