@@ -33,6 +33,16 @@ describe("laraTurn", () => {
   it("parse tolerante de JSON", () => { expect(parseModelJson('texto {"reply":"oi","action":"handoff"} fim')).toEqual({ reply: "oi", action: "handoff" }); expect(parseModelJson("sem json")).toBeNull(); });
   it("guardrail de entrada dispensa o modelo", async () => { let called = false; const r = await laraTurn(fake(() => { called = true; return goodReply; }), "s", [], "pare de me mandar mensagem"); expect(called).toBe(false); expect(r.action).toBe("optout"); });
   it("resposta que promete é trocada por encaminhamento", async () => { const r = await laraTurn(fake(() => JSON.stringify({ reply: "Garanto que você vai receber o valor em 30 dias", action: "none" })), "s", [], "quando recebo?"); expect(r.via).toBe("fallback"); expect(r.action).toBe("handoff"); expect(r.violations).toContain("promessa"); });
+  it("uma correção: viola na 1ª, acerta na 2ª e não cai no fallback", async () => {
+    let n = 0; const bad = JSON.stringify({ reply: "Garanto que você vai receber o valor em 30 dias", action: "none" });
+    const r = await laraTurn(fake(() => (n++ === 0 ? bad : goodReply)), "s", [], "quando recebo?");
+    expect(n).toBe(2); expect(r.via).not.toBe("fallback"); expect(r.retried).toBe(true);
+  });
+  it("viola duas vezes: cai no encaminhamento e registra o texto bloqueado", async () => {
+    const bad = JSON.stringify({ reply: "Garanto que você vai receber o valor em 30 dias", action: "none" });
+    const r = await laraTurn(fake(() => bad), "s", [], "quando recebo?");
+    expect(r.via).toBe("fallback"); expect(r.blocked).toContain("Garanto");
+  });
   it("falha da IA e formato inválido viram encaminhamento", async () => {
     const boom: AIProvider = { name: "x", model: "x", complete: async () => { throw new Error("HTTP 529"); } };
     expect((await laraTurn(boom, "s", [], "oi")).action).toBe("handoff"); expect((await laraTurn(fake(() => "bla"), "s", [], "oi")).via).toBe("fallback");

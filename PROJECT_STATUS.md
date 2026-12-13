@@ -119,3 +119,9 @@ Não verificado: registro contra uma operadora/provedor SIP real; hospedagem (Fl
 | E-mail | parcial | falta domínio verificado e recebimento (corpo do e-mail) no Resend |
 | Voz/SIP | **bloqueado** | linha SIP cadastrada; falta liberação de IP na operadora, gateway no ar (Dockerfile/fly.toml prontos, build não executado) e o motor de chamadas (não existe) |
 | MFA, convite por e-mail, alertas 50/75/90/100% de orçamento, trace_id ponta a ponta, provedor OpenAI de contingência no worker, contratos/documentos, painel executivo | pendente | não implementados |
+
+## Humanização e inteligência da Lara (13/12)
+- **Causa dos 0/9 no simulador:** (1) o auditor (juiz) tinha limite de 900 tokens e devolvia JSON truncado em conversas longas → nota 0 "auditor não devolveu avaliação completa"; limite subiu para 2500 e a instrução pede evidências curtas. (2) respostas do modelo que tocavam uma regra dos guardrails eram trocadas direto pelo encaminhamento robótico; agora há **uma correção automática** (a Lara reescreve com a regra violada indicada) antes do fallback, e o texto bloqueado + regras violadas aparecem na transcrição.
+- Prompt **v2 "Humanizada"** salvo como *rascunho* (não publicado; autoatendimento segue desligado). Base de conhecimento recebeu 5 documentos genéricos em *rascunho* para aprovação humana (sem valores/prazos/afirmações jurídicas).
+- **Pergunte à Lara** ganhou o modo "Apoio de abordagem" (plano SWOT, abertura, perguntas, objeções, o que não dizer, próximo passo), com checagem dos guardrails.
+- Testes: worker 35/35, web 46/46, build ok. **Não verificado:** novo resultado do simulador (só roda no painel com a chave do servidor) e qualidade real das respostas da IA.
