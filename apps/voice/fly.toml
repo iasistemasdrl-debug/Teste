@@ -1,0 +1,29 @@
+# Gateway de voz da Lara no Fly.io. Deploy a partir da RAIZ do repositório:
+#   fly deploy --config apps/voice/fly.toml --dockerfile apps/voice/Dockerfile
+app = "lara-voice-drl"
+primary_region = "gru"
+
+[build]
+
+[env]
+  PORT = "8080"
+  POLL_MS = "5000"
+  VOICE_CONCURRENCY = "2"
+
+# Sem [http_service]: o gateway não recebe tráfego público; só fala com o Supabase e com a operadora SIP.
+# Segredos (fly secrets set): SUPABASE_URL, SUPABASE_ANON_KEY, WORKER_KEY
+
+[checks]
+  [checks.saude]
+    type = "http"
+    port = 8080
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
+
+[processes]
+  app = "pnpm start"
