@@ -125,3 +125,7 @@ Não verificado: registro contra uma operadora/provedor SIP real; hospedagem (Fl
 - Prompt **v2 "Humanizada"** salvo como *rascunho* (não publicado; autoatendimento segue desligado). Base de conhecimento recebeu 5 documentos genéricos em *rascunho* para aprovação humana (sem valores/prazos/afirmações jurídicas).
 - **Pergunte à Lara** ganhou o modo "Apoio de abordagem" (plano SWOT, abertura, perguntas, objeções, o que não dizer, próximo passo), com checagem dos guardrails.
 - Testes: worker 35/35, web 46/46, build ok. **Não verificado:** novo resultado do simulador (só roda no painel com a chave do servidor) e qualidade real das respostas da IA.
+
+## Nome do credor na Lara (13/12)
+- `worker_ai_context` passa `contact_name`; o worker usa só o primeiro nome (apenas letras, 2–20, capitalizado) e instrui o uso natural. Migração 21 aplicada no banco; testes do worker 37/37.
+- **Pendente:** reimplantar a Edge Function `worker` (arquivo gerado já atualizado no repositório) — a versão em produção (v4) ignora o campo. Sem efeito prático enquanto o autoatendimento estiver desligado. O simulador usa cenários sintéticos sem nome.

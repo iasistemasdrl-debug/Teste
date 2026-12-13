@@ -2,10 +2,10 @@ import { anthropicProvider } from "./provider";
 import { laraTurn } from "./turn";
 import { evaluateConversation } from "./eval";
 import type { Msg } from "./provider";
-import { withKnowledge, type KbSource } from "./prompt";
+import { withKnowledge, withContact, type KbSource } from "./prompt";
 
 type Rpc = <T = unknown>(name: string, args: Record<string, unknown>) => Promise<T>;
-type Ctx = { action: "run" | "skip" | "defer"; reason?: string; retry_s?: number; system?: string; prompt_version_id?: string; model?: string; judge_model?: string; audit_pct?: number; history?: Msg[]; inbound?: string; secret?: string; kb?: KbSource[] };
+type Ctx = { action: "run" | "skip" | "defer"; reason?: string; retry_s?: number; system?: string; prompt_version_id?: string; model?: string; judge_model?: string; audit_pct?: number; history?: Msg[]; inbound?: string; secret?: string; kb?: KbSource[]; contact_name?: string };
 type J = { id: string };
 
 // Fila "ai": a Lara responde mensagens recebidas. A resposta NÃO é enviada daqui: vira mensagem "queued" e passa pelo envio normal
@@ -24,7 +24,7 @@ export async function processAi(rpc: Rpc, f: typeof fetch, rand: () => number = 
       if (c.action === "skip") { await rpc("worker_block", { p_job: j.id, p_reason: c.reason ?? "ignorado" }); s.skipped++; return; }
       if (c.action === "defer") { await rpc("worker_defer", { p_job: j.id, p_reason: c.reason ?? "adiado", p_secs: c.retry_s ?? 120 }); s.deferred++; return; }
       const lara = anthropicProvider(c.secret ?? "", c.model ?? "claude-haiku-5-5", f);
-      const t = await laraTurn(lara, withKnowledge(c.system ?? "", c.kb), c.history ?? [], c.inbound ?? "");
+      const t = await laraTurn(lara, withContact(withKnowledge(c.system ?? "", c.kb), c.contact_name), c.history ?? [], c.inbound ?? "");
       let evaluation: unknown = null; let judgeTok = { inTok: 0, outTok: 0 };
       if (rand() * 100 < (c.audit_pct ?? 100)) {
         const judge = anthropicProvider(c.secret ?? "", c.judge_model ?? c.model ?? "claude-haiku-5-5", f);
