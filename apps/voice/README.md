@@ -23,3 +23,12 @@ pnpm --filter voice start         # local
 docker build -f apps/voice/Dockerfile -t lara-voice . && docker run --env-file .env -p 8080:8080 lara-voice
 ```
 Hospedagem (Fly.io, Railway ou VPS) é uma decisão sua e tem custo; nada foi contratado. O servidor precisa de IP de saída liberado pela operadora SIP, se ela exigir.
+
+## Deploy no Fly.io (passo a passo)
+1. Instale o `flyctl` e entre: `fly auth login`.
+2. Na raiz do repositório: `fly apps create lara-voice-drl` (ou outro nome; ajuste `app` em `apps/voice/fly.toml`).
+3. Segredos (nunca no código): `fly secrets set -a lara-voice-drl SUPABASE_URL=https://edtemooekymhexhmotps.supabase.co SUPABASE_ANON_KEY=<chave publicável> WORKER_KEY=<lwk_… criada em /fila com o rótulo voice-gateway>`
+4. Deploy: `fly deploy --config apps/voice/fly.toml --dockerfile apps/voice/Dockerfile`
+5. IP de saída fixo (para a operadora liberar): `fly ips allocate-egress -a lara-voice-drl` e cadastre o IP mostrado no painel da DirectCall, se ela exigir liberação por IP.
+6. Confira: `fly logs -a lara-voice-drl` e, em **/numeros**, o aviso de gateway ativo. Depois clique em "Testar registro".
+Validado aqui: instalação com lockfile congelado, typecheck e partida do processo (sai com mensagem clara sem variáveis). O build da imagem Docker e o deploy no Fly **não** foram executados.
