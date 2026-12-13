@@ -28,7 +28,7 @@ export async function setMode(conv: string, mode: "ai" | "human") {
 export async function assign(conv: string, fd: FormData) {
   conv = uuid.parse(conv);
   const to = String(fd.get("user") ?? ""); const c = await getContext(); if (!c) return;
-  const { error } = await c.sb.rpc("assign_conversation", { p_conv: conv, p_user: to ? uuid.parse(to) : null });
+  const { error } = await c.sb.rpc("assign_conversation", { p_conv: conv, p_user: to ? uuid.parse(to) : null, p_reason: String(fd.get("reason") ?? "") });
   revalidatePath("/conversas"); redirect(back(conv, error?.message));
 }
 export async function openConversation(contact: string, channel: string) {

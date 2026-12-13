@@ -9,7 +9,7 @@ const FILTERS: [string, string][] = [["all", "Todas"], ["ai", "Lara"], ["human",
 
 export default async function Conversas({ searchParams }: { searchParams: Promise<{ c?: string; f?: string; q?: string; erro?: string }> }) {
   const sp = await searchParams;
-  const { sb, orgId, user } = (await getContext())!;
+  const { sb, orgId, user, role } = (await getContext())!; const sup = ["master_admin", "admin", "supervisor"].includes(role ?? "");
   const f = FILTERS.some(([k]) => k === sp.f) ? sp.f! : "all"; const q = (sp.q ?? "").trim().slice(0, 60);
   let list = sb.from("conversations").select("id,channel,mode,assigned_to,last_message_at,contact_id,contacts!inner(full_name)").eq("organization_id", orgId!).eq("status", "open").order("last_message_at", { ascending: false }).limit(100);
   if (f === "ai" || f === "human") list = list.eq("mode", f); if (f === "none") list = list.is("assigned_to", null);
@@ -56,9 +56,11 @@ export default async function Conversas({ searchParams }: { searchParams: Promis
             <Link href={`/contatos/${contact.id}`} className="text-gold">{contact.full_name}</Link>
             <div className="text-xs text-na">Etapa: {contact.stage}{contact.status === "do_not_contact" && <span className="text-crit"> · NÃO CONTATAR</span>}</div>
             <ul className="text-xs space-y-1">{ph.map((p) => <li key={p.e164}>{maskP(p.e164)}</li>)}{em.map((e) => <li key={e.email}>{mask(e.email)}</li>)}</ul>
-            <form action={assign.bind(null, sel.id)} className="space-y-1"><label className="text-[11px] text-na">Responsável</label>
-              <select name="user" defaultValue={sel.assigned_to ?? ""} className="w-full bg-bg border border-line rounded p-1.5 text-xs"><option value="">Sem responsável</option>{(staff as any[] | null)?.map((s) => <option key={s.user_id} value={s.user_id}>{s.full_name}{s.user_id === user.id ? " (você)" : ""}</option>)}</select>
-              <button className="border border-line rounded px-3 py-1 text-xs">Atribuir</button></form>
+            <div className="text-xs"><span className="text-na">Responsável: </span>{sel.assigned_to ? names.get(sel.assigned_to) ?? "—" : <span className="text-warn">aguardando a fila da vez</span>}</div>
+            {sup && <form action={assign.bind(null, sel.id)} className="space-y-1"><label className="text-[11px] text-na">Reatribuir (supervisão, fica registrado)</label>
+              <select name="user" defaultValue={sel.assigned_to ?? ""} className="w-full bg-bg border border-line rounded p-1.5 text-xs"><option value="">Sem responsável</option>{(staff as any[] | null)?.map((s) => <option key={s.user_id} value={s.user_id}>{s.full_name}</option>)}</select>
+              <input name="reason" required minLength={10} placeholder="Motivo (mín. 10 caracteres)" className="w-full bg-bg border border-line rounded p-1.5 text-xs" />
+              <button className="border border-line rounded px-3 py-1 text-xs">Reatribuir</button></form>}
             <Link href={`/agenda?contact=${contact.id}`} className="block text-center border border-gold text-gold rounded py-1.5 text-xs">Agendar reunião</Link></>}
         </aside>
       </div>
