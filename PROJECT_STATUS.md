@@ -106,3 +106,16 @@ Não verificado: registro contra uma operadora/provedor SIP real; hospedagem (Fl
 - **Resumo da Lara + resposta sugerida:** gerado ao abrir a conversa e atualizado quando entra mensagem/ligação nova (limite de 1 por 45 s); não envia telefone, e-mail nem documento à IA; a sugestão passa pelo verificador (promessa/opinião jurídica etc.; se reprovar, é removida) e NUNCA é enviada sozinha: vira rascunho no campo de resposta.
 - **Testado no banco (rollback):** ligação "interessado" → conversa de voz humana com dona; WhatsApp do mesmo credor → mesma dona, sem job da Lara (também com autoreply ligado); e-mail recebido via evento → mesma dona; dossiê com 1 ligação e 3 canais; outra atendente é barrada; com autoreply ligado e SEM dona, a Lara responde normalmente. Testes unitários: 46 (resumo, sugestão segura, e-mail recebido).
 - **Não verificado:** geração real do resumo com a Anthropic (depende da chave/ conta); evento `email.received` do Resend e entrega do corpo do e-mail (o sistema registra remetente/assunto, não o texto — precisa configurar recebimento no Resend); ligações reais (sem motor de chamadas).
+
+## Quadro final desta etapa (12–13/12/2026) — situação por módulo, com evidência
+| Módulo | Situação | Evidência / o que falta |
+|---|---|---|
+| Banco, RLS, auditoria, cofre (Vault) | implementado e testado | 20 migrações; testes em transação revertida; advisor de segurança revisado (funções do painel sem acesso anônimo) |
+| Integrações Anthropic, Cartesia, OpenAI, UAZAPI, Resend | conectadas (teste real de conexão passou) | só conexão da conta; nenhum envio/recebimento real exercitado |
+| Fila, worker (Edge Function), cron | implementado e testado | sem teste de carga de 15 mil com a Lara real |
+| Lara (IA), simulador, auditoria, base de conhecimento, relatórios | implementado | simulador AINDA NÃO rodado com a conta real; autoresposta desligada |
+| Equipe, fila da vez, roteamento por contato, resumo/sugestão | implementado e testado no banco | telas nunca abertas por mim no navegador; sem teste de concorrência paralela; resumo real não verificado |
+| WhatsApp | pendente de cadastro | nenhum número cadastrado; webhook do Orkesio a configurar pelo cliente |
+| E-mail | parcial | falta domínio verificado e recebimento (corpo do e-mail) no Resend |
+| Voz/SIP | **bloqueado** | linha SIP cadastrada; falta liberação de IP na operadora, gateway no ar (Dockerfile/fly.toml prontos, build não executado) e o motor de chamadas (não existe) |
+| MFA, convite por e-mail, alertas 50/75/90/100% de orçamento, trace_id ponta a ponta, provedor OpenAI de contingência no worker, contratos/documentos, painel executivo | pendente | não implementados |
