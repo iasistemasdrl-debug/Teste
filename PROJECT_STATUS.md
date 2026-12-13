@@ -93,3 +93,9 @@ Não verificado: registro contra uma operadora/provedor SIP real; hospedagem (Fl
 - **Tela:** /atendimento (Meus credores + Disponível/Pausa; para supervisão: painel de transparência do mês, incluir/remover da fila, distribuir em espera, últimas distribuições).
 - **Não verificado:** telas no navegador; concorrência real com chamadas paralelas (há trava por organização, mas não foi exercitada em paralelo); notificação sonora/e-mail às atendentes (não implementada).
 - **Regras assumidas (confirmar com a DRL):** dono anterior vence a fila; supervisora pode reatribuir com motivo; ninguém é redistribuído por demora (evita "roubar" comissão).
+
+## Equipe, identidade e ligações (migração 17) — adequação ao mockup
+- **Implementado e testado no banco (rollback):** criar pessoa (login por e-mail/senha, senha provisória gerada no servidor e mostrada uma vez), perfil/área/responsabilidade/agenda Google (e-mail), ativar/desativar (desativada sai da fila e é bloqueada no login), proteção do último administrador principal e contra auto-rebaixamento, identidade da assessoria (nome, nome curto, WhatsApp oficial, parceiro, domínio). Operadora não cria/lista pessoas.
+- **Telas:** /equipe, /identidade, /ligacoes (lista real de `calls`; sem transcrição/áudio de demonstração).
+- **Comparação com o mockup (12 áreas):** dashboard, campanhas, credores, conversas, funil, agenda, números, base de conhecimento/roteiro, configurações = existem (alguns parciais); equipe = novo; ligações = lista real, **sem ligações até haver motor de chamadas**; e-mail (caixas, Resend) = parcial (integração Resend conectada; sem tela de caixas); simulador "Simular uma resposta" = Lara/simulador existentes.
+- **Não verificado:** telas no navegador; envio do link de nova senha por e-mail (depende do SMTP do Supabase Auth).

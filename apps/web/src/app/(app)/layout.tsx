@@ -4,10 +4,10 @@ import { getContext, supabaseServer } from "@/lib/supabase/server";
 
 const groups: [string, [string, string][]][] = [
   ["Implantação", [["/implantacao", "Painel de implantação"], ["/controle", "Controle do fluxo"]]],
-  ["Operação", [["/", "Visão geral"], ["/contatos", "Credores"], ["/campanhas", "Campanhas"], ["/atendimento", "Atendimento (fila da vez)"], ["/conversas", "Conversas"], ["/agenda", "Agenda"], ["/funil", "Funil e passagens"]]],
+  ["Operação", [["/", "Visão geral"], ["/contatos", "Credores"], ["/campanhas", "Campanhas"], ["/atendimento", "Atendimento (fila da vez)"], ["/conversas", "Conversas"], ["/ligacoes", "Ligações"], ["/agenda", "Agenda"], ["/funil", "Funil e passagens"]]],
   ["Canais e Lara", [["/configuracoes", "Integrações"], ["/lara", "Lara: prompt e simulador"], ["/conhecimento", "Base de conhecimento"], ["/conhecimento/pergunte", "Pergunte à Lara"], ["/lara/auditoria", "Auditoria da Lara"], ["/numeros", "Números e SIP"], ["/fila", "Filas e worker"]]],
   ["Proteção", [["/protecao", "Monitoramento e Proteção"], ["/incidentes", "Incidentes"], ["/auditoria", "Auditoria"]]],
-  ["Gestão", [["/custos", "Custos e orçamento"], ["/relatorios", "Relatórios"]]],
+  ["Gestão", [["/equipe", "Equipe"], ["/identidade", "Identidade"], ["/custos", "Custos e orçamento"], ["/relatorios", "Relatórios"]]],
 ];
 
 async function logout() { "use server"; const sb = await supabaseServer(); await sb.auth.signOut(); redirect("/login"); }
